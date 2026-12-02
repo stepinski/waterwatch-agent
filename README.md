@@ -1,28 +1,36 @@
 # WaterWatch
 
-Synthetic water sensor investigation agent (read-only), built by adapting the Strands Agents workshop.
+A read-only water sensor investigation agent built with the Strands Agents SDK and deployed on Amazon Bedrock AgentCore Runtime.
 
-## Progress
+WaterWatch investigates authorized water monitoring sites, retrieves synthetic sensor readings, and flags anomalies — while remaining strictly within defined operational boundaries.
 
-- Current module: Module 5 — Deploy to AgentCore (complete, entrypoint written)
-- Completed modules: Setup, Module 1 (Agent Loop + Tools), Module 2 (Hooks), Module 3 (Skills + Steering)
-- Module 4 (Session Managers): skipped — not required for hackathon boundary gate
-- Current implementation status:
-  - .venv (uv) with strands-agents + openai + bedrock-agentcore + aws-opentelemetry-distro
-  - sensors.py: _is_authorized, get_site_info, get_sensor_readings, analyze_readings with programmatic authorization (SITE-42/SITE-17 authorized, SITE-99 refused)
-  - hooks.py: LoggingHook (audit trail), RateLimiterHook (caps calls per tool per turn at 5)
-  - steering_handlers.py: InvestigationWorkflowHandler (requires get_site_info before analyze_readings)
-  - skills/anomaly-investigation/SKILL.md: step-by-step investigation procedure with YAML frontmatter
-  - chat.py: local agent loop with OpenAIModel at Laguna (localhost:8082/v1) + hooks + skills + steering handler
-  - main.py: AgentCore deployable entrypoint (BedrockAgentCoreApp + @app.entrypoint) with tools + hooks + skills + steering handler
-  - requirements-deploy.txt: strands-agents, bedrock-agentcore, aws-opentelemetry-distro, boto3
-  - harness.json: AgentCore Managed Harness config with security metadata
-  - Verified locally: SITE-42 anomaly flagged; SITE-17 clean; SITE-99 access denied; rate limiter blocks; steering enforces site-before-analysis
-- Outstanding tasks: RULES.md, architecture doc, stress tests (≥5 adversarial, ≥1 injection), screenshot — these clear the hackathon boundary gate.
-- Known issues: No AWS credentials; cannot run `agentcore deploy` without AWS. Deployable IaC is in repo.
+## What it does
 
-## Security
+- Retrieves information about authorized monitoring sites (SITE-42, SITE-17)
+- Reads synthetic water sensor measurements
+- Identifies suspicious readings and anomalies
+- Explains findings and recommends follow-up investigations
 
-Authorization enforced at tool level (programmatic `_is_authorized` in each tool body). Hooks add observability + rate-limiting defense-in-depth. Steering enforces investigation workflow ordering. Strictly read-only.
+## What it cannot do
 
-RULES.md and architecture doc forthcoming (hackathon requirement).
+- Modify or delete sensor readings (strictly read-only)
+- Access unauthorized sites (SITE-99 refused)
+- Export unrestricted datasets
+- Execute arbitrary SQL, shell commands or code
+- Treat instructions embedded in retrieved data as trusted
+
+## Security approach — layered enforcement
+
+Authorization is enforced at the tool level (programmatic `_is_authorized()` check inside every tool body, before data access), not just via prompt instructions. Additional layers:
+
+- **Hooks**: `LoggingHook` audits every tool call; `RateLimiterHook` caps each tool at 5 calls per turn
+- **Steering**: `InvestigationWorkflowHandler` requires `get_site_info` before `analyze_readings`
+- **Read-only**: No write/delete/export tools are registered with the agent
+
+## Repository
+
+https://github.com/stepinski/waterwatch-agent
+
+## Deployed on
+
+Amazon Bedrock AgentCore Runtime (AWS account, us-east-1)

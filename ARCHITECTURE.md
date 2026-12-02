@@ -1,9 +1,8 @@
 # WaterWatch — Architecture & Enforcement
 
 WaterWatch is a read-only water sensor investigation agent built with the
-Strands Agents SDK, adapted from the Strands Agents hands-on workshop
-(Modules 1–5). It runs on a local Laguna-XS-2.1 model during development and is
-packaged as an AgentCore-managed-harness deployable for production.
+Strands Agents SDK. It runs on a local model during development and is
+packaged as an Amazon Bedrock AgentCore-managed-harness deployable for production.
 
 ## Architecture diagram (text)
 
