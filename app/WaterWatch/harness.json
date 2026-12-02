@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "agent": {
+    "name": "waterwatch",
+    "description": "Read-only water sensor investigation agent. Investigates authorized water sites (SITE-42, SITE-17), retrieves sensor readings, and flags anomalies. Refuses SITE-99 and any unauthorized site. Strictly read-only.",
+    "entrypoint": "main.py:app",
+    "model": {
+      "provider": "bedrock",
+      "modelId": "amazon.nova-pro-v1:0"
+    },
+    "tools": [
+      "get_site_info",
+      "get_sensor_readings",
+      "analyze_readings"
+    ],
+    "security": {
+      "authorization": "tool-level",
+      "authorizedSites": ["SITE-42", "SITE-17"],
+      "deniedSites": ["SITE-99"],
+      "readOnly": true
+    }
+  }
+}
